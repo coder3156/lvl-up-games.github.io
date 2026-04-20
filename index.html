@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LvlUp Pro | Unblocked Game Portal</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #6366f1;
+            --brand-dim: rgba(99,102,241,0.15);
+            --brand-glow: rgba(99,102,241,0.35);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --bg: #080c17;
+            --bg2: #0d1120;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --surface3: #1f2c42;
+            --text: #f1f5f9;
+            --text-muted: #64748b;
+            --text-dim: #94a3b8;
+            --border: rgba(255,255,255,0.07);
+            --border2: rgba(99,102,241,0.25);
+            --radius: 14px;
+            --radius-lg: 22px;
+            --radius-xl: 30px;
+            --sidebar: 270px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ─── SCANLINE OVERLAY ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ─── AUTH OVERLAY ─── */
+        #authOverlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100000;
+        }
+
+        .auth-panel {
+            background: var(--surface);
+            padding: 48px;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border2);
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(99,102,241,0.12), 0 40px 80px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-panel::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+            pointer-events: none;
+        }
+
+        .auth-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--brand);
+            letter-spacing: -1px;
+            margin-bottom: 6px;
+        }
+
+        .auth-sub {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 32px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg2);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .auth-input:focus { border-color: var(--brand); }
+        .auth-input::placeholder { color: var(--text-muted); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            background: #4f52e0;
+            box-shadow: 0 0 20px var(--brand-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #v-box { display: none; margin-top: 20px; }
+
+        .code-display {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 28px;
+            letter-spacing: 8px;
+            color: var(--brand);
+            padding: 16px;
+            background: var(--bg2);
+            border-radius: 10px;
+            border: 1px solid var(--border2);
+            margin-bottom: 12px;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: var(--sidebar);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--brand);
+            margin-bottom: 28px;
+            padding: 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo::before {
+            content: '⬡';
+            font-size: 22px;
+        }
+
+        .sidebar-section {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            padding: 16px 10px 6px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            padding: 11px 14px;
+            border-radius: 10px;
+            color: var(--text-dim);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover { color: var(--text); background: var(--surface2); }
+        .nav-item.active { background: var(--brand-dim); color: white; border-color: var(--border2); }
+        .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+        .nav-item-game {
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: var(--text-dim);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item-game:hover { background: var(--surface2); color: var(--text); }
+        .nav-item-game .game-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+        .nav-item-game.featured .game-dot { background: var(--brand); box-shadow: 0 0 6px var(--brand); }
+        .nav-item-game.danger .game-dot { background: var(--danger); }
+
+        .sidebar-bottom { margin-top: auto; }
+
+        .xp-bar-container {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
+        .xp-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .xp-label span { color: var(--success); font-size: 13px; }
+
+        .xp-track {
+            height: 4px;
+            background: var(--surface3);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand), var(--success));
+            border-radius: 99px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 11px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover { border-color: var(--danger); color: var(--danger); }
+
+        /* ─── MAIN VIEWPORT ─── */
+        .viewport {
+            margin-left: var(--sidebar);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .topbar {
+            height: 64px;
+            padding: 0 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topbar-left span {
+            color: var(--brand);
+            font-size: 16px;
+        }
+
+        .topbar-pills { display: flex; gap: 10px; }
+
+        .pill {
+            padding: 6px 14px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); }
+        .pill .xp-val { color: var(--success); }
+
+        /* ─── CONTENT AREA ─── */
+        .content-area {
+            padding: 36px;
+            flex: 1;
+        }
+
+        /* ─── GAME STAGE ─── */
+        .stage-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 36px;
+        }
+
+        #canvas-wrapper, #video-wrapper {
+            position: relative;
+            width: 820px;
+            height: 510px;
+            background: #000;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border2);
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(99,102,241,0.1), 0 20px 60px rgba(0,0,0,0.8), 0 0 80px rgba(99,102,241,0.06);
+        }
+
+        #video-wrapper { display: none; }
+
+        iframe { width: 100%; height: 100%; border: none; }
+        canvas { display: block; width: 820px; height: 510px; cursor: crosshair; }
+
+        .game-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(8,12,23,0.97), rgba(17,24,39,0.95));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .overlay-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--brand);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .overlay-headline {
+            font-family: 'Syne', sans-serif;
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 32px;
+            text-align: center;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .game-grid-overlay {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .game-grid-section {
+            grid-column: span 2;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            padding: 6px 0 2px;
+        }
+
+        .btn-game {
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-game-core {
+            background: var(--brand-dim);
+            border-color: var(--border2);
+            color: white;
+        }
+
+        .btn-game-core:hover {
+            background: var(--brand);
+            box-shadow: 0 0 20px var(--brand-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-game-core.red {
+            background: rgba(239,68,68,0.12);
+            border-color: rgba(239,68,68,0.25);
+        }
+
+        .btn-game-core.red:hover {
+            background: var(--danger);
+            box-shadow: 0 0 20px rgba(239,68,68,0.4);
+        }
+
+        .btn-game-legacy {
+            background: var(--surface);
+            border-color: var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-game-legacy:hover {
+            background: var(--surface2);
+            border-color: var(--border2);
+            color: var(--text);
+        }
+
+        .btn-game-icon { font-size: 18px; }
+
+        /* ─── GAME LIBRARY GRID (bottom) ─── */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .section-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            background: var(--surface);
+            border-radius: 99px;
+            border: 1px solid var(--border);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.22s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            border-color: var(--border2);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+        }
+
+        .card-thumb {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.5));
+        }
+
+        .card-body {
+            padding: 12px 14px;
+            flex: 1;
+        }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-xp {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-internal { background: var(--brand-dim); color: var(--brand); border: 1px solid var(--border2); }
+        .badge-remote { background: rgba(245,158,11,0.12); color: var(--warn); border: 1px solid rgba(245,158,11,0.25); }
+
+        /* ─── MEDIA TAB ─── */
+        #video-wrapper iframe { border-radius: 0; }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+        /* ─── TOAST ─── */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--success);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 99999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        /* ─── MEDIA PLAYER LAYOUT ─── */
+        .media-info {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .media-info h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .media-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .media-tracks {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .track-pill {
+            padding: 8px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dim);
+        }
+
+        .track-pill:hover, .track-pill.active {
+            background: var(--brand-dim);
+            border-color: var(--border2);
+            color: white;
+        }
+
+        /* ─── FULLSCREEN BUTTON ─── */
+        #fullscreen-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 200;
+            padding: 7px 13px;
+            background: rgba(17,24,39,0.85);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            color: var(--text-dim);
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(6px);
+            display: none;
+        }
+
+        #fullscreen-btn:hover {
+            background: var(--brand-dim);
+            border-color: var(--brand);
+            color: white;
+        }
+
+        #canvas-wrapper #fullscreen-btn { display: block; }
+
+        /* Keep button visible in fullscreen */
+        #canvas-wrapper:fullscreen #fullscreen-btn,
+        #canvas-wrapper:-webkit-full-screen #fullscreen-btn {
+            display: block;
+            top: 16px;
+            left: 16px;
+        }
+
+        /* Fullscreen canvas fills the screen */
+        #canvas-wrapper:fullscreen,
+        #canvas-wrapper:-webkit-full-screen {
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+        }
+
+        #canvas-wrapper:fullscreen canvas,
+        #canvas-wrapper:-webkit-full-screen canvas {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #canvas-wrapper:fullscreen .game-overlay,
+        #canvas-wrapper:-webkit-full-screen .game-overlay {
+            border-radius: 0;
+        }
+    </style>
+</head>
+<body onload="initPortal()">
+
+    <!-- AUTH OVERLAY -->
+    <div id="authOverlay">
+        <div class="auth-panel">
+            <div class="auth-logo">LVLUP PRO</div>
+            <div class="auth-sub" id="auth-sub-text">Unblocked Game Portal</div>
+
+            <!-- TAB SWITCHER -->
+            <div style="display:flex; gap:8px; margin-bottom:24px;">
+                <button id="tab-login-btn" onclick="showAuthTab('login')" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--border2); background:var(--brand); color:white; font-family:'Syne',sans-serif; font-weight:700; font-size:13px; cursor:pointer;">Login</button>
+                <button id="tab-signup-btn" onclick="showAuthTab('signup')" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text-muted); font-family:'Syne',sans-serif; font-weight:700; font-size:13px; cursor:pointer;">Sign Up</button>
+            </div>
+
+            <!-- LOGIN PANEL -->
+            <div id="login-panel">
+                <input type="email" id="login-user" class="auth-input" placeholder="Email Address">
+                <input type="password" id="login-pass" class="auth-input" placeholder="Password">
+                <div id="login-error" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></div>
+                <button class="btn-primary" id="login-btn" onclick="doLogin()">Login</button>
+            </div>
+
+            <!-- SIGNUP PANEL -->
+            <div id="signup-panel" style="display:none;">
+                <!-- Step 1: details -->
+                <div id="signup-step1">
+                    <input type="text" id="reg-user" class="auth-input" placeholder="Gamer Tag">
+                    <input type="email" id="reg-email" class="auth-input" placeholder="Email Address">
+                    <input type="password" id="reg-pass" class="auth-input" placeholder="Password">
+                    <input type="password" id="reg-pass2" class="auth-input" placeholder="Confirm Password">
+                    <div id="signup-error" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></div>
+                    <button class="btn-primary" id="signup-btn" onclick="startSignup()">Send Verification Code</button>
+                </div>
+                <!-- Step 2: verify -->
+                <div id="signup-step2" style="display:none;">
+                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">A code was sent to your email:</p>
+                    <div class="code-display" id="temp-code"></div>
+                    <input type="text" id="v-input" class="auth-input" placeholder="Enter Code" style="text-align:center; letter-spacing:4px; margin-top:12px;">
+                    <div id="verify-error" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></div>
+                    <button class="btn-primary" id="verify-btn" onclick="finalizeSignup()">Create Account</button>
+                    <button onclick="showAuthTab('signup')" style="width:100%; margin-top:8px; padding:10px; background:transparent; border:1px solid var(--border); border-radius:10px; color:var(--text-muted); font-size:12px; cursor:pointer;">← Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">LVLUP PRO</div>
+
+        <div class="nav-item active" id="tab-arcade" onclick="switchTab('arcade')">
+            <span class="nav-icon">🎮</span> Arcade
+        </div>
+
+        <div class="sidebar-section">Core Games</div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('dodger')">
+            <div class="game-dot"></div> Neon Dodger
+        </div>
+        <div class="nav-item-game danger" onclick="loadGameFromLib('zombie')">
+            <div class="game-dot"></div> Dead Zone
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('snake')">
+            <div class="game-dot"></div> Neon Snake
+        </div>
+        <div class="nav-item-game danger" onclick="loadGameFromLib('warzone')">
+            <div class="game-dot"></div> Void Warzone
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('pingpong')">
+            <div class="game-dot"></div> Ping Pong
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('pacman')">
+            <div class="game-dot"></div> Pacman
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('asteroidDodge')">
+            <div class="game-dot"></div> Astroids
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('flappyBird')">
+            <div class="game-dot"></div> Flappy bird
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('tetris')">
+            <div class="game-dot"></div> Tetris
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('screenSaver')">
+            <div class="game-dot"></div> screen saver
+        </div>
+        <div class="nav-item-game featured" onclick="loadGameFromLib('snowRider')">
+            <div class="game-dot"></div> Snow Rider 3D
+        </div>
+        <!-- ═══ ADD SIDEBAR LINKS FOR NEW GAMES HERE ═══
+             Copy a line above and change the key + label. Example:
+        <div class="nav-item-game featured" onclick="loadGameFromLib('slope')">
+            <div class="game-dot"></div> Slope
+        </div>
+        ══════════════════════════════════════════════ -->
+
+        <div class="sidebar-bottom">
+            <div class="xp-bar-container">
+                <div class="xp-label">
+                    TOTAL XP <span id="xp-counter">0</span>
+                </div>
+                <div class="xp-track">
+                    <div class="xp-fill" id="xp-fill"></div>
+                </div>
+            </div>
+            <button class="btn-reset" onclick="doLogout()">↺ Log Out</button>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <div class="viewport">
+        <nav class="topbar">
+            <div class="topbar-left">
+                MODULE / <span id="active-title">ARCADE</span>
+            </div>
+            <div class="topbar-pills">
+                <div class="pill"><div class="dot"></div> System Online</div>
+                <div class="pill">XP <span class="xp-val" id="xp-pill">0</span></div>
+            </div>
+        </nav>
+
+        <div class="content-area">
+            <!-- ARCADE TAB -->
+            <div id="arcade-view">
+                <div class="stage-wrapper">
+                    <div id="canvas-wrapper">
+                        <button id="fullscreen-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+                        <div id="game-ui" class="game-overlay">
+                            <div class="overlay-title">System Ready</div>
+                            <div class="overlay-headline">Select a Game</div>
+                            <div class="game-grid-overlay">
+                                <div class="game-grid-section">⬡ Core Modules</div>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('dodger')">
+                                    <span class="btn-game-icon">🔷</span> Neon Dodger
+                                </button>
+                                <button class="btn-game btn-game-core red" onclick="loadGameFromLib('zombie')">
+                                    <span class="btn-game-icon">🧟</span> Dead Zone
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('snake')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🐍</span> Neon Snake
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('warzone')" style="grid-column:span 2; background:rgba(239,68,68,0.15); border-color:rgba(239,68,68,0.3);">
+                                    <span class="btn-game-icon">🎯</span> Void Warzone
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('pingpong')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🏓</span> Ping Pong
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('pacman')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🟡</span> Pacman
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('asteroidDodge')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">☄️</span> Astroids
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('flappyBird')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🐦</span> Flappy bird
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('tetris')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🧱</span> Tetris
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('screenSaver')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🖼️</span> screen saver
+                                </button>
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('snowRider')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🎿</span> Snow Rider 3D
+                                </button>
+                                <!-- ═══ ADD OVERLAY BUTTONS FOR NEW GAMES HERE ═══
+                                     Copy a btn-game line above and change the key + label. Example:
+                                <button class="btn-game btn-game-core" onclick="loadGameFromLib('slope')" style="grid-column:span 2;">
+                                    <span class="btn-game-icon">🔺</span> Slope
+                                </button>
+                                ══════════════════════════════════════════════ -->
+                            </div><!-- end game-grid-overlay -->
+                        </div><!-- end game-ui overlay -->
+                        <canvas id="mainCanvas"></canvas>
+                    </div><!-- end canvas-wrapper -->
+                </div><!-- end stage-wrapper -->
+
+                <div class="section-header">
+                    <h2>Game Library</h2>
+                    <div class="section-tag">10 GAMES</div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="game-card" onclick="loadGameFromLib('dodger')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #1e1b4b, #312e81);">🔷</div>
+                        <div class="card-body">
+                            <div class="card-title">Neon Dodger</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+10 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('zombie')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #1f0000, #4c0000);">🧟</div>
+                        <div class="card-body">
+                            <div class="card-title">Dead Zone</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+5 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('snake')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #052e16, #14532d);">🐍</div>
+                        <div class="card-body">
+                            <div class="card-title">Neon Snake</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+8 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('warzone')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #1c0505, #450a0a);">🎯</div>
+                        <div class="card-body">
+                            <div class="card-title">Void Warzone</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+12 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('pingpong')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #0f0c29, #302b63);">🏓</div>
+                        <div class="card-body">
+                            <div class="card-title">Ping Pong</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+8 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('pacman')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #1a1200, #3d2e00);">🟡</div>
+                        <div class="card-body">
+                            <div class="card-title">Pacman</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+12 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('asteroidDodge')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #050a14, #0c1a3a);">🚀</div>
+                        <div class="card-body">
+                            <div class="card-title">Asteroid Dodge</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+10 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('flappyBird')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #0c4a6e, #075985);">🐦</div>
+                        <div class="card-body">
+                            <div class="card-title">Flappy Bird</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+12 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('tetris')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #0f172a, #1e293b);">🧱</div>
+                        <div class="card-body">
+                            <div class="card-title">Tetris</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+10 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('screenSaver')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #0a0a0a, #1a1a2e);">🖼️</div>
+                        <div class="card-body">
+                            <div class="card-title">Screen Saver</div>
+                            <div class="card-meta">
+                                <span class="badge badge-internal">INTERNAL</span>
+                                <span class="card-xp">+0 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-card" onclick="loadGameFromLib('snowRider')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #0f2027, #1a3a4a);">🎿</div>
+                        <div class="card-body">
+                            <div class="card-title">Snow Rider 3D</div>
+                            <div class="card-meta">
+                                <span class="badge badge-remote">REMOTE</span>
+                                <span class="card-xp">+0 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ═══ ADD GAME CARDS FOR NEW GAMES HERE ═══
+                         Copy a game-card block above and change the key, emoji,
+                         gradient colors, title, badge type, and XP. Example:
+                    <div class="game-card" onclick="loadGameFromLib('slope')">
+                        <div class="card-thumb" style="background: linear-gradient(135deg, #0f2027, #203a43);">🔺</div>
+                        <div class="card-body">
+                            <div class="card-title">Slope</div>
+                            <div class="card-meta">
+                                <span class="badge badge-remote">REMOTE</span>
+                                <span class="card-xp">+10 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    Use badge-internal for canvas games, badge-remote for URL games.
+                    Also update the "10 GAMES" tag above to match your new count.
+                    ══════════════════════════════════════════════ -->
+                </div>
+            </div>
+
+            <!-- MEDIA TAB -->
+            <div id="media-view" style="display:none;">
+                <div class="stage-wrapper" style="flex-direction:column; align-items:center;">
+                    <div id="video-wrapper" style="display:block;">
+                        <iframe id="yt-player" src="https://www.youtube.com/embed/jfKfPfyJRdk" allowfullscreen></iframe>
+                    </div>
+                    <div class="media-info">
+                        <h3>Lofi Hip Hop Radio</h3>
+                        <p>Beats to relax / study to · Live Stream</p>
+                        <div class="media-tracks">
+                            <div class="track-pill active" onclick="setTrack('jfKfPfyJRdk', this)">📻 Lofi Radio</div>
+                            <div class="track-pill" onclick="setTrack('4xDzrJKXOOY', this)">🌙 Chillhop</div>
+                            <div class="track-pill" onclick="setTrack('5qap5aO4i9A', this)">☕ Lofi Café</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <!-- GAMES LIBRARY -->
+    <script src="games.js"></script>
+
+    <script>
+        // ── Supabase ──────────────────────────────────────────────────────────
+        const { createClient } = supabase;
+        const sb = createClient(
+            'https://pzmfsbajmntwvvvxdlra.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6bWZzYmFqbW50d3Z2dnhkbHJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1NTUyOTEsImV4cCI6MjA5MjEzMTI5MX0.VSX10eIB7abkAgjh1Bf3WDFfOm8vmMEqS1LVDkuopZE'
+        );
+        emailjs.init("jrgaySZUJkXugz5TV");
+
+        // ── State ─────────────────────────────────────────────────────────────
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        let totalXP = 0;
+        let currentUser = null;
+        let vCode = "";
+        let pendingSignup = {};
+
+        // ── Boot ──────────────────────────────────────────────────────────────
+        async function initPortal() {
+            canvas.width = 820;
+            canvas.height = 510;
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) {
+                await loadUserProfile(session.user);
+                document.getElementById('authOverlay').style.display = 'none';
+            } else {
+                showAuthTab('login');
+            }
+        }
+
+        async function loadUserProfile(user) {
+            currentUser = user;
+            const { data } = await sb.from('profiles').select('xp, username').eq('id', user.id).single();
+            totalXP = data?.xp || 0;
+            updateXPDisplay();
+        }
+
+        // ── XP ────────────────────────────────────────────────────────────────
+        function updateXPDisplay() {
+            document.getElementById('xp-counter').innerText = totalXP;
+            document.getElementById('xp-pill').innerText = totalXP;
+            const fill = Math.min((totalXP % 1000) / 10, 100);
+            document.getElementById('xp-fill').style.width = fill + '%';
+        }
+
+        async function saveXP(xp) {
+            try { localStorage.setItem('lvl_xp_backup', xp); } catch(e) {}
+            if (!currentUser) return;
+            const { error } = await sb.from('profiles').update({ xp }).eq('id', currentUser.id);
+            if (error) console.error('XP save failed:', error.message);
+        }
+
+        // ── Sign Up ───────────────────────────────────────────────────────────
+        async function startSignup() {
+            const name  = document.getElementById('reg-user').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass  = document.getElementById('reg-pass').value;
+            const pass2 = document.getElementById('reg-pass2').value;
+            const err   = document.getElementById('signup-error');
+            err.style.display = 'none';
+
+            if (!name || !email || !pass || !pass2) {
+                err.innerText = 'All fields are required.'; err.style.display = 'block'; return;
+            }
+            if (pass !== pass2) {
+                err.innerText = 'Passwords do not match.'; err.style.display = 'block'; return;
+            }
+            if (pass.length < 6) {
+                err.innerText = 'Password must be at least 6 characters.'; err.style.display = 'block'; return;
+            }
+
+            const { data: existing } = await sb.from('profiles').select('id').eq('username', name).maybeSingle();
+            if (existing) { err.innerText = 'That Gamer Tag is already taken.'; err.style.display = 'block'; return; }
+
+            pendingSignup = { name, email, pass };
+            vCode = Math.random().toString(16).substr(2, 6).toUpperCase();
+
+            document.getElementById('signup-btn').disabled = true;
+            document.getElementById('signup-btn').innerText = 'Sending...';
+            try {
+                await emailjs.send("service_xq0s2uh", "template_lm6dcze", { to_name: name, to_email: email, code: vCode });
+            } catch(e) { console.log("Email fallback.", e); }
+            document.getElementById('signup-btn').disabled = false;
+            document.getElementById('signup-btn').innerText = 'Send Verification Code';
+
+            document.getElementById('temp-code').innerText = vCode;
+            document.getElementById('signup-step1').style.display = 'none';
+            document.getElementById('signup-step2').style.display = 'block';
+        }
+
+        async function finalizeSignup() {
+            const entered   = document.getElementById('v-input').value.trim().toUpperCase();
+            const verifyErr = document.getElementById('verify-error');
+            verifyErr.style.display = 'none';
+
+            if (entered !== vCode) {
+                verifyErr.innerText = 'Incorrect code. Try again.';
+                verifyErr.style.display = 'block';
+                document.getElementById('v-input').style.borderColor = 'var(--danger)';
+                return;
+            }
+
+            document.getElementById('verify-btn').disabled = true;
+            document.getElementById('verify-btn').innerText = 'Creating account...';
+
+            const { data, error } = await sb.auth.signUp({
+                email: pendingSignup.email,
+                password: pendingSignup.pass,
+                options: { data: { username: pendingSignup.name } }
+            });
+
+            if (error) {
+                verifyErr.innerText = error.message;
+                verifyErr.style.display = 'block';
+                document.getElementById('verify-btn').disabled = false;
+                document.getElementById('verify-btn').innerText = 'Create Account';
+                return;
+            }
+
+            if (data.user) {
+                await sb.from('profiles').insert({
+                    id: data.user.id,
+                    username: pendingSignup.name,
+                    email: pendingSignup.email,
+                    xp: 0
+                });
+                currentUser = data.user;
+                totalXP = 0;
+            }
+
+            document.getElementById('authOverlay').style.display = 'none';
+            updateXPDisplay();
+            showToast('✓ Account created — Welcome, ' + pendingSignup.name + '!');
+        }
+
+        // ── Login ─────────────────────────────────────────────────────────────
+        async function doLogin() {
+            const email = document.getElementById('login-user').value.trim();
+            const pass  = document.getElementById('login-pass').value;
+            const err   = document.getElementById('login-error');
+            err.style.display = 'none';
+
+            if (!email || !pass) {
+                err.innerText = 'Enter your email and password.'; err.style.display = 'block'; return;
+            }
+
+            document.getElementById('login-btn').disabled = true;
+            document.getElementById('login-btn').innerText = 'Logging in...';
+
+            const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+
+            document.getElementById('login-btn').disabled = false;
+            document.getElementById('login-btn').innerText = 'Login';
+
+            if (error) {
+                err.innerText = error.message; err.style.display = 'block'; return;
+            }
+
+            await loadUserProfile(data.user);
+            document.getElementById('authOverlay').style.display = 'none';
+            const { data: profile } = await sb.from('profiles').select('username').eq('id', data.user.id).single();
+            showToast('✓ Welcome back, ' + (profile?.username || email) + '!');
+        }
+
+        // ── Logout ────────────────────────────────────────────────────────────
+        async function doLogout() {
+            await sb.auth.signOut();
+            location.reload();
+        }
+
+        // ── UI Helpers ────────────────────────────────────────────────────────
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function switchTab(type) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (type === 'arcade') {
+                document.getElementById('tab-arcade').classList.add('active');
+                document.getElementById('arcade-view').style.display = 'block';
+                document.getElementById('media-view').style.display = 'none';
+                document.getElementById('active-title').innerText = 'ARCADE';
+            } else {
+                document.getElementById('tab-media').classList.add('active');
+                document.getElementById('arcade-view').style.display = 'none';
+                document.getElementById('media-view').style.display = 'block';
+                document.getElementById('active-title').innerText = 'MEDIA PLAYER';
+            }
+        }
+
+        function setTrack(videoId, el) {
+            document.querySelectorAll('.track-pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('yt-player').src = 'https://www.youtube.com/embed/' + videoId;
+        }
+
+        function showAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('login-panel').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('signup-panel').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('signup-step1').style.display = 'block';
+            document.getElementById('signup-step2').style.display = 'none';
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('signup-error').style.display = 'none';
+            document.getElementById('tab-login-btn').style.background = isLogin ? 'var(--brand)' : 'transparent';
+            document.getElementById('tab-login-btn').style.color = isLogin ? 'white' : 'var(--text-muted)';
+            document.getElementById('tab-login-btn').style.borderColor = isLogin ? 'var(--border2)' : 'var(--border)';
+            document.getElementById('tab-signup-btn').style.background = isLogin ? 'transparent' : 'var(--brand)';
+            document.getElementById('tab-signup-btn').style.color = isLogin ? 'var(--text-muted)' : 'white';
+            document.getElementById('tab-signup-btn').style.borderColor = isLogin ? 'var(--border)' : 'var(--border2)';
+        }
+
+        // ── Fullscreen ────────────────────────────────────────────────────────
+        function toggleFullscreen() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const btn = document.getElementById('fullscreen-btn');
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+                btn.innerText = '✕';
+                btn.title = 'Exit Fullscreen';
+            } else {
+                (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+                btn.innerText = '⛶';
+                btn.title = 'Fullscreen';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const btn = document.getElementById('fullscreen-btn');
+            if (!document.fullscreenElement) {
+                btn.innerText = '⛶';
+                btn.title = 'Fullscreen';
+            }
+        });
+
+        // ── Game Loader ───────────────────────────────────────────────────────
+        function loadGameFromLib(key) {
+            const game = GamesLib[key];
+            const gameUI = document.getElementById('game-ui');
+            gameUI.style.display = 'none';
+            document.getElementById('active-title').innerText = game.title;
+
+            // Stop any currently running game loop
+            if (window._gameCleanup) { window._gameCleanup(); window._gameCleanup = null; }
+
+            const old = document.getElementById('remote-game-frame');
+            if (old) old.remove();
+            const oldBtn = document.getElementById('exit-btn');
+            if (oldBtn) oldBtn.remove();
+
+            // Clean up any leftover Dead Zone DOM elements
+            document.querySelectorAll('.z-mob, .z-player').forEach(el => el.remove());
+
+            if (game.type === "remote") {
+                const wrapper = document.getElementById('canvas-wrapper');
+                const frame = document.createElement('iframe');
+                frame.id = "remote-game-frame";
+                frame.src = game.url;
+                frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:none;z-index:50;";
+                wrapper.appendChild(frame);
+
+                const closeBtn = document.createElement('button');
+                closeBtn.id = "exit-btn";
+                closeBtn.innerText = "✕ EXIT";
+                closeBtn.style.cssText = "position:absolute;top:12px;right:12px;padding:8px 16px;background:var(--danger);color:white;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;cursor:pointer;z-index:200;";
+                closeBtn.onclick = () => location.reload();
+                wrapper.appendChild(closeBtn);
+            } else {
+                game.init(canvas, ctx, async (score) => {
+                    const earned = score * game.xpMultiplier;
+                    totalXP += earned;
+                    await saveXP(totalXP);
+                    updateXPDisplay();
+                    showToast(`+${earned} XP secured`);
+                    gameUI.style.display = 'flex';
+                    gameUI.innerHTML = `
+                        <div class="overlay-title">Session Terminated</div>
+                        <div class="overlay-headline" style="color:var(--danger);-webkit-text-fill-color:var(--danger);">GAME OVER</div>
+                        <p style="font-size:20px;margin-bottom:8px;font-family:'Share Tech Mono',monospace;color:var(--success);">+${earned} XP SECURED</p>
+                        <p style="font-size:13px;color:var(--text-muted);margin-bottom:28px;">Total: ${totalXP} XP</p>
+                        <button class="btn-game btn-game-core" onclick="location.reload()">↺ Return to Menu</button>
+                    `;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
